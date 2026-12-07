@@ -222,7 +222,7 @@ android {
             versionNameSuffix = "-vanilla"
             // This is a personal fork: a package name of its own, so that it installs alongside
             // Azahar (org.azahar_emu.azahar). Its name is in src/vanilla/res.
-            applicationId = "io.github.rfandango.azahar"
+            applicationId = "io.github.rfandango.azahar.mk7"
         }
         register("googlePlay") {
             dimension = "version"
