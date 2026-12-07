@@ -3,5 +3,5 @@
     <!-- This is a personal fork. Its name tells it apart from Azahar, next to which it installs
          (the application id is the vanilla flavor's, in build.gradle.kts). It is here and not in
          main so that merges from Azahar leave it alone. -->
-    <string name="app_name" translatable="false">Azahar RF</string>
+    <string name="app_name" translatable="false">Azahar RF MK7</string>
 </resources>
