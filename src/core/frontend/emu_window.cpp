@@ -167,8 +167,8 @@ bool EmuWindow::TouchPressed(unsigned framebuffer_x, unsigned framebuffer_y) {
         squash != Layout::BottomSquash{}) {
         touch_state->touch_x =
             std::clamp(0.5f + (touch_state->touch_x - 0.5f) / squash.across, 0.f, 1.f);
-        touch_state->touch_y =
-            std::clamp(0.5f + (touch_state->touch_y - 0.5f) / squash.upright, 0.f, 1.f);
+        touch_state->touch_y = std::clamp(
+            squash.anchor + (touch_state->touch_y - squash.anchor) / squash.upright, 0.f, 1.f);
     }
 
     if (!touch_state->touch_pressed) {

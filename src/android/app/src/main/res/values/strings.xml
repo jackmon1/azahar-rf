@@ -151,6 +151,12 @@
     <string name="controller_hotkeys_description">If the "Hotkey Enable" key is mapped, that key must be pressed in addition to the mapped hotkey</string>
     <string name="controller_hotkey_enable_button">Hotkey Enable</string>
     <string name="controller_triggers">Triggers</string>
+    <string name="controller_second_bindings">Second Bindings</string>
+    <string name="controller_second_bindings_description">Another button or axis for each 3DS button, acting as it together with the one above (bind ZL here under L, say, for ZL and L both to be L)</string>
+    <string name="second_binding_dpad_up">D-Pad Up</string>
+    <string name="second_binding_dpad_down">D-Pad Down</string>
+    <string name="second_binding_dpad_left">D-Pad Left</string>
+    <string name="second_binding_dpad_right">D-Pad Right</string>
     <string name="controller_trigger">Trigger</string>
     <string name="controller_dpad">D-Pad</string>
     <string name="controller_dpad_axis">D-Pad (Axis)</string>
@@ -589,6 +595,11 @@
     <string name="wide_top_screen">16:9 Top Screen</string>
     <string name="fill_bottom_screen">Bottom Screen Fills Its Display</string>
     <string name="fill_bottom_screen_description">Where the bottom screen is shown alone, as on a second display, it fills that display instead of keeping 4:3 with bars, with games drawing for its shape: buttons and maps keep their proportions and touches land where they appear. Vulkan only.</string>
+    <string name="fill_bottom_screen_anchor">Bottom Screen Controls Position</string>
+    <string name="fill_bottom_screen_anchor_description">With the bottom screen filling its display: where the game's buttons, lists and counters sit, all together so they still line up with each other</string>
+    <string name="fill_bottom_screen_anchor_top">Top</string>
+    <string name="fill_bottom_screen_anchor_middle">Middle</string>
+    <string name="fill_bottom_screen_anchor_bottom">Bottom</string>
     <string name="wide_top_screen_description">Shows the top screen in 16:9 on whichever display it is, with more of the scene to the sides where the game allows it. The bottom screen keeps its shape. Vulkan only.</string>
     <string name="emulation_switch_screen_layout">Landscape Screen Layout</string>
     <string name="emulation_switch_portrait_layout">Portrait Screen Layout</string>

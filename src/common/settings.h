@@ -664,6 +664,9 @@ struct Values {
     /// A bottom screen shown alone fills its display, drawn for that shape (Vulkan only):
     /// Layout::BottomScreenSquash
     SwitchableSetting<bool> fill_bottom_screen{false, Keys::fill_bottom_screen};
+    /// Where what a game draws flat onto a bottom screen filling its display is kept, up and
+    /// down: 0 at the top, 1 in the middle, 2 at the bottom (Layout::BottomScreenSquash)
+    SwitchableSetting<int> fill_bottom_screen_anchor{0, Keys::fill_bottom_screen_anchor};
     SwitchableSetting<bool> screen_top_stretch{false, Keys::screen_top_stretch};
     Setting<u16> screen_top_leftright_padding{0, Keys::screen_top_leftright_padding};
     Setting<u16> screen_top_topbottom_padding{0, Keys::screen_top_topbottom_padding};

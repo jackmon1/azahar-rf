@@ -39,6 +39,29 @@ class GamepadEventHandler(
 
     private val stickDpadSwap = StickDpadSwap()
 
+    /**
+     * The inputs holding each 3DS button or hotkey down ("k<keycode>", or "a<axis>,<direction>"):
+     * with two bound to one (a second binding), letting go of one leaves it held by the other
+     */
+    private val buttonSources = HashMap<Int, MutableSet<String>>()
+
+    private fun holdButtons(buttons: List<Int>, source: String) {
+        buttons.forEach { buttonSources.getOrPut(it) { mutableSetOf() }.add(source) }
+    }
+
+    /** Of the buttons an input lets go of, those no other input holds */
+    private fun letGoOfButtons(buttons: List<Int>, source: String): List<Int> =
+        buttons.distinct().filter { button ->
+            val sources = buttonSources[button]
+            sources?.remove(source)
+            if (sources.isNullOrEmpty()) {
+                buttonSources.remove(button)
+                true
+            } else {
+                false
+            }
+        }
+
     /** Handles the press of an input key */
     fun handleKeyPress(event: KeyEvent): Boolean {
         val key = if (event.keyCode == 0) event.scanCode else event.keyCode
@@ -46,6 +69,7 @@ class GamepadEventHandler(
         updateStickDpadSwap(descriptor)
         val axes = InputMappingManager.getOutAxesForKey(key)
         val buttons = InputMappingManager.getOutButtonsForKey(key)
+        holdButtons(buttons, "k$key")
         var handled = handleOutButtonsPress(buttons, descriptor)
         updateAxisStateForKeyPress(axes, true)
         handled = sendAxisState(descriptor, axes) || handled
@@ -91,7 +115,7 @@ class GamepadEventHandler(
         val key = if (event.keyCode == 0) event.scanCode else event.keyCode
         val descriptor = event.device.descriptor
         updateStickDpadSwap(descriptor)
-        val buttons = InputMappingManager.getOutButtonsForKey(key)
+        val buttons = letGoOfButtons(InputMappingManager.getOutButtonsForKey(key), "k$key")
         val axes = InputMappingManager.getOutAxesForKey(key)
         var handled = handleOutButtonsRelease(buttons, descriptor)
         updateAxisStateForKeyPress(axes, false)
@@ -246,10 +270,12 @@ class GamepadEventHandler(
         if (buttons.isEmpty()) return
         // for now, assume all buttons mapped to the same axis have the same threshold.
         val threshold = InputMappingManager.getMappingForButton(buttons[0])?.threshold ?: 0.5f
+        val source = "a${axisPair.first},${axisPair.second}"
         if (magnitude > threshold && heldAxisButtons.add(axisPair)) {
+            holdButtons(buttons, source)
             handleOutButtonsPress(buttons, descriptor)
         } else if (magnitude <= threshold && heldAxisButtons.remove(axisPair)) {
-            handleOutButtonsRelease(buttons, descriptor)
+            handleOutButtonsRelease(letGoOfButtons(buttons, source), descriptor)
         }
     }
 
@@ -357,6 +383,7 @@ class GamepadEventHandler(
         handleOutButtonsRelease(currentlyPressedButtons.toList(), "")
         currentlyPressedButtons.clear()
         heldAxisButtons.clear()
+        buttonSources.clear()
         if (heldKeyAxes.isNotEmpty()) {
             sendAxisState("", heldKeyAxes.toList())
         }

@@ -84,6 +84,17 @@
         <item>7</item>
     </integer-array>
 
+    <string-array name="fillBottomScreenAnchors">
+        <item>@string/fill_bottom_screen_anchor_top</item>
+        <item>@string/fill_bottom_screen_anchor_middle</item>
+        <item>@string/fill_bottom_screen_anchor_bottom</item>
+    </string-array>
+    <integer-array name="fillBottomScreenAnchorValues">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </integer-array>
+
     <string-array name="aspectRatioNames">
         <item>@string/aspect_ratio_default</item>
         <item>@string/aspect_ratio_16_9</item>

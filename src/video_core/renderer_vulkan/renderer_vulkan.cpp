@@ -1929,13 +1929,13 @@ void RendererVulkan::UpdateWideFactor(const Layout::FramebufferLayout& main_layo
             squash = Layout::BottomScreenSquash(main_layout);
         }
     }
-    rasterizer.SetBottomShape(squash.across, squash.upright);
+    rasterizer.SetBottomShape(squash.across, squash.upright, squash.anchor);
     if (squash != last_bottom_squash) {
         last_bottom_squash = squash;
         LOG_INFO(Render_Vulkan,
                  "Bottom screen filling its display: what is drawn for it is squeezed by {:.4f} "
-                 "across and {:.4f} up and down",
-                 squash.across, squash.upright);
+                 "across and {:.4f} up and down, what is drawn flat kept at {:.1f} of its height",
+                 squash.across, squash.upright, squash.anchor);
     }
     if (wide_factor != last_wide_factor) {
         last_wide_factor = wide_factor;

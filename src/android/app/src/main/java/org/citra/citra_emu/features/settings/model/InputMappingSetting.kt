@@ -142,6 +142,83 @@ enum class InputMappingSetting(
         outAxis = NativeLibrary.ButtonType.STICK_C_RIGHT,
         outDirection = 1
     ),
+    // A second physical button or axis for the same 3DS button (both act as it: ZL and L as L,
+    // say). Not in the native settings: only this app reads them.
+    BUTTON_A_2(
+        "button_a_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_A
+    ),
+    BUTTON_B_2(
+        "button_b_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_B
+    ),
+    BUTTON_X_2(
+        "button_x_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_X
+    ),
+    BUTTON_Y_2(
+        "button_y_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_Y
+    ),
+    BUTTON_HOME_2(
+        "button_home_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_HOME
+    ),
+    BUTTON_L_2(
+        "button_l_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.TRIGGER_L
+    ),
+    BUTTON_R_2(
+        "button_r_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.TRIGGER_R
+    ),
+    BUTTON_SELECT_2(
+        "button_select_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_SELECT
+    ),
+    BUTTON_START_2(
+        "button_start_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_START
+    ),
+    BUTTON_ZL_2(
+        "button_zl_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_ZL
+    ),
+    BUTTON_ZR_2(
+        "button_zr_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.BUTTON_ZR
+    ),
+    DPAD_UP_2(
+        "dpad_up_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.DPAD_UP
+    ),
+    DPAD_DOWN_2(
+        "dpad_down_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.DPAD_DOWN
+    ),
+    DPAD_LEFT_2(
+        "dpad_left_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.DPAD_LEFT
+    ),
+    DPAD_RIGHT_2(
+        "dpad_right_2",
+        CitraSettings.SECTION_CONTROLS,
+        outKey = NativeLibrary.ButtonType.DPAD_RIGHT
+    ),
     HOTKEY_CYCLE_LAYOUT(
         SettingKeys.hotkey_cycle_layout(),
         CitraSettings.SECTION_CONTROLS,

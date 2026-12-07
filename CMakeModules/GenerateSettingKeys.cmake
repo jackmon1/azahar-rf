@@ -82,6 +82,7 @@ foreach(KEY IN ITEMS
     "aspect_ratio"
     "wide_top_screen"
     "fill_bottom_screen"
+    "fill_bottom_screen_anchor"
     "screen_top_stretch"
     "screen_top_leftright_padding"
     "screen_top_topbottom_padding"

@@ -884,6 +884,22 @@ class SettingsFragmentPresenter(
                 add(InputBindingSetting(setting, editingSettings, GamepadHelper.triggerTitles[i]))
             }
 
+            add(
+                HeaderSetting(
+                    R.string.controller_second_bindings,
+                    R.string.controller_second_bindings_description
+                )
+            )
+            GamepadHelper.secondButtonKeys.forEachIndexed { i: Int, setting: InputMappingSetting ->
+                add(
+                    InputBindingSetting(
+                        setting,
+                        editingSettings,
+                        GamepadHelper.secondButtonTitles[i]
+                    )
+                )
+            }
+
             add(HeaderSetting(R.string.controller_hotkeys, R.string.controller_hotkeys_description))
             GamepadHelper.hotKeys.forEachIndexed { i: Int, setting: InputMappingSetting ->
                 add(InputBindingSetting(setting, editingSettings, GamepadHelper.hotkeyTitles[i]))
@@ -1692,6 +1708,20 @@ class SettingsFragmentPresenter(
                     R.string.fill_bottom_screen_description,
                     BooleanSetting.FILL_BOTTOM_SCREEN.key,
                     BooleanSetting.FILL_BOTTOM_SCREEN.defaultValue,
+                    isEnabled =
+                        editingSettings.get(IntSetting.GRAPHICS_API) == GraphicsAPI.VULKAN.int
+                )
+            )
+            add(
+                SingleChoiceSetting(
+                    editingSettings,
+                    IntSetting.FILL_BOTTOM_SCREEN_ANCHOR,
+                    R.string.fill_bottom_screen_anchor,
+                    R.string.fill_bottom_screen_anchor_description,
+                    R.array.fillBottomScreenAnchors,
+                    R.array.fillBottomScreenAnchorValues,
+                    IntSetting.FILL_BOTTOM_SCREEN_ANCHOR.key,
+                    IntSetting.FILL_BOTTOM_SCREEN_ANCHOR.defaultValue,
                     isEnabled =
                         editingSettings.get(IntSetting.GRAPHICS_API) == GraphicsAPI.VULKAN.int
                 )

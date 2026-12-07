@@ -160,6 +160,10 @@ public:
         f32 y{1.f};
         f32 flat{1.f};
         f32 flat_x{1.f};
+        /// What is added to flat vertices' x and y after: a bottom screen's flat drawing kept
+        /// at its top or bottom instead of about its middle
+        f32 offset_x{0.f};
+        f32 offset_y{0.f};
         bool operator==(const WideScales&) const = default;
     };
     void SetWideFactor(f32 factor) noexcept {
@@ -167,10 +171,12 @@ public:
     }
     /// What the bottom screen's picture is squeezed by, across and up and down, to be shown
     /// at the shape it is shown at without looking stretched: both 1 at its own 4:3, one of
-    /// them below 1 otherwise (Layout::BottomScreenSquash)
-    void SetBottomShape(f32 across, f32 upright) noexcept {
+    /// them below 1 otherwise (Layout::BottomScreenSquash); anchor: where up and down what is
+    /// drawn flat is kept, 0 at the top, 0.5 about the middle, 1 at the bottom
+    void SetBottomShape(f32 across, f32 upright, f32 anchor) noexcept {
         bottom_across.store(across, std::memory_order_relaxed);
         bottom_upright.store(upright, std::memory_order_relaxed);
+        bottom_anchor.store(anchor, std::memory_order_relaxed);
     }
     /// The scales of the draw that is being carried out
     [[nodiscard]] const WideScales& GetWideScales() const noexcept {
@@ -339,6 +345,7 @@ private:
     std::atomic<f32> wide_factor{1.f};
     std::atomic<f32> bottom_across{1.f};
     std::atomic<f32> bottom_upright{1.f};
+    std::atomic<f32> bottom_anchor{0.5f};
     /// The clip axis of the bottom screen's projection that is its picture's horizontal, as
     /// wide_axis is the top screen's, and the count of changes of the uniforms that is of
     s8 bottom_axis{-1};

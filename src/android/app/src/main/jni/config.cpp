@@ -274,6 +274,7 @@ void Config::ReadValues() {
     ReadSetting("Layout", Settings::values.aspect_ratio);
     ReadSetting("Layout", Settings::values.wide_top_screen);
     ReadSetting("Layout", Settings::values.fill_bottom_screen);
+    ReadSetting("Layout", Settings::values.fill_bottom_screen_anchor);
     ReadSetting("Layout", Settings::values.custom_bottom_height);
     ReadSetting("Layout", Settings::values.cardboard_screen_size);
     ReadSetting("Layout", Settings::values.cardboard_x_shift);

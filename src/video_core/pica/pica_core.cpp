@@ -2081,8 +2081,10 @@ void WidenShaded(const PicaCore::WideScales& scales, OutputVertex& vertex) {
         return;
     }
     if (std::abs(vertex.pos.w.ToFloat32() - 1.f) < 0.0001f) {
-        vertex.pos.x = f24::FromFloat32(vertex.pos.x.ToFloat32() * scales.flat_x);
-        vertex.pos.y = f24::FromFloat32(vertex.pos.y.ToFloat32() * scales.flat);
+        vertex.pos.x =
+            f24::FromFloat32(vertex.pos.x.ToFloat32() * scales.flat_x + scales.offset_x);
+        vertex.pos.y =
+            f24::FromFloat32(vertex.pos.y.ToFloat32() * scales.flat + scales.offset_y);
     } else {
         vertex.pos.x = f24::FromFloat32(vertex.pos.x.ToFloat32() * scales.x);
         vertex.pos.y = f24::FromFloat32(vertex.pos.y.ToFloat32() * scales.y);
@@ -2131,28 +2133,36 @@ PicaCore::WideScales PicaCore::DecideBottomScales(bool is_indexed, bool turned, 
         rasterizer.viewport_corner.y != 0) {
         return scales;
     }
-    f32 flat_x = turned ? upright : across;
-    f32 flat_y = turned ? across : upright;
-    // A draw that takes a picture the GPU made works on the screen's picture (see
-    // DecideWideScales); a small one from edge to edge along a squeezed axis is a background, a
-    // fade, a frame, and goes on filling the screen that way
-    if (TakesGpuPicture()) {
-        return scales;
-    }
+    // A small draw over the whole screen, both ways, is a background, a fade, an effect laid over
+    // the picture, and goes on filling it. Not one that only reaches from edge to edge one way:
+    // a column of a list (the places of a race, beside the racers' faces) is a part of the screen
+    // like the rest, and left whole it no longer lined up with what is squeezed beside it. Nor,
+    // unlike the top screen's, one only for taking a picture the GPU made: the racers' and Miis'
+    // faces are drawn into pictures first, and left whole they sat apart from their names.
     if (regs.internal.pipeline.num_vertices <= 6) {
         DrawBox box;
         const WideScales before = std::exchange(wide_scales, WideScales{});
         const bool boxed = SmallDrawBox(is_indexed, box);
         wide_scales = before;
-        if (boxed && box.left <= -0.98f && box.right >= 0.98f) {
-            flat_x = 1.f;
-        }
-        if (boxed && box.bottom <= -0.98f && box.top >= 0.98f) {
-            flat_y = 1.f;
+        if (boxed && box.left <= -0.98f && box.right >= 0.98f && box.bottom <= -0.98f &&
+            box.top >= 0.98f) {
+            return scales;
         }
     }
-    scales.flat_x = flat_x;
-    scales.flat = flat_y;
+    scales.flat_x = turned ? upright : across;
+    scales.flat = turned ? across : upright;
+    // Kept at the top or bottom up and down instead of about the middle, all of it together so
+    // that it still lines up: the top of the screen is +1 along its vertical's clip axis (as the
+    // console's tilted projections have it: citro3d's Mtx_OrthoTilt), so a flat vertex goes to
+    // v * u + top * (1 - v), where top is +1 for kept at the top, 0 about the middle, -1 at the
+    // bottom. (EmuWindow::TouchPressed maps a touch back the same way.)
+    const f32 top = 1.f - 2.f * bottom_anchor.load(std::memory_order_relaxed);
+    const f32 offset = top * (1.f - upright);
+    if (turned) {
+        scales.offset_x = offset;
+    } else {
+        scales.offset_y = offset;
+    }
     return scales;
 }
 

@@ -254,8 +254,8 @@ void RasterizerAccelerated::SetWideFactor(f32 factor) {
     pica.SetWideFactor(factor);
 }
 
-void RasterizerAccelerated::SetBottomShape(f32 across, f32 upright) {
-    pica.SetBottomShape(across, upright);
+void RasterizerAccelerated::SetBottomShape(f32 across, f32 upright, f32 anchor) {
+    pica.SetBottomShape(across, upright, anchor);
 }
 
 void RasterizerAccelerated::SyncDrawUniforms() {
@@ -266,6 +266,11 @@ void RasterizerAccelerated::SyncDrawUniforms() {
     if (const Common::Vec4f scales{wide.x, wide.y, wide.flat, wide.flat_x};
         scales != vs_data.wide) {
         vs_data.wide = scales;
+        vs_data_dirty = true;
+    }
+    if (const Common::Vec4f offsets{wide.offset_x, wide.offset_y, 0.f, 0.f};
+        offsets != vs_data.wide_offset) {
+        vs_data.wide_offset = offsets;
         vs_data_dirty = true;
     }
 

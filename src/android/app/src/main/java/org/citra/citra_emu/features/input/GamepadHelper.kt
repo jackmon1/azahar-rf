@@ -355,6 +355,42 @@ object GamepadHelper {
     )
     val axisTitles = dPadTitles
 
+    /** The second binding of each 3DS button (InputMappingSetting's ..._2): both act as it */
+    val secondButtonKeys = listOf(
+        InputMappingSetting.BUTTON_A_2,
+        InputMappingSetting.BUTTON_B_2,
+        InputMappingSetting.BUTTON_X_2,
+        InputMappingSetting.BUTTON_Y_2,
+        InputMappingSetting.BUTTON_L_2,
+        InputMappingSetting.BUTTON_R_2,
+        InputMappingSetting.BUTTON_ZL_2,
+        InputMappingSetting.BUTTON_ZR_2,
+        InputMappingSetting.BUTTON_SELECT_2,
+        InputMappingSetting.BUTTON_START_2,
+        InputMappingSetting.BUTTON_HOME_2,
+        InputMappingSetting.DPAD_UP_2,
+        InputMappingSetting.DPAD_DOWN_2,
+        InputMappingSetting.DPAD_LEFT_2,
+        InputMappingSetting.DPAD_RIGHT_2
+    )
+    val secondButtonTitles = listOf(
+        R.string.button_a,
+        R.string.button_b,
+        R.string.button_x,
+        R.string.button_y,
+        R.string.button_l,
+        R.string.button_r,
+        R.string.button_zl,
+        R.string.button_zr,
+        R.string.button_select,
+        R.string.button_start,
+        R.string.button_home,
+        R.string.second_binding_dpad_up,
+        R.string.second_binding_dpad_down,
+        R.string.second_binding_dpad_left,
+        R.string.second_binding_dpad_right
+    )
+
     val triggerKeys = listOf(
         InputMappingSetting.BUTTON_L,
         InputMappingSetting.BUTTON_R,

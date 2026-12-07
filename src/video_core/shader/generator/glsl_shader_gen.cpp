@@ -80,7 +80,7 @@ constexpr std::string_view WideFunction = R"(
 // display of another shape: the same on its own axes, its flat vertices' x by wide.w.)
 vec4 ApplyWide(vec4 clip_pos) {
     if (abs(clip_pos.w - 1.0) < 0.0001) {
-        clip_pos.xy *= wide.wz;
+        clip_pos.xy = clip_pos.xy * wide.wz + wide_offset.xy * clip_pos.w;
     } else {
         clip_pos.xy *= wide.xy;
     }
@@ -94,7 +94,7 @@ vec4 ApplyWide(vec4 clip_pos) {
 static std::string VSUniformBlockDef(bool wide) {
     std::string out{VSUniformBlockHead};
     if (wide) {
-        out += "    vec4 wide;\n";
+        out += "    vec4 wide;\n    vec4 wide_offset;\n";
     }
     out += VSUniformBlockTail;
     if (wide) {

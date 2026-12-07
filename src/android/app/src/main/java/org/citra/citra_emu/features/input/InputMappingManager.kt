@@ -35,6 +35,12 @@ object InputMappingManager {
     private val buttonToMapping = HashMap<Int, Input>()
 
     /**
+     * Each setting's own mapping: a 3DS button can have two (its second binding, ..._2), so
+     * clearing one goes by the setting, not by what the button is mapped from
+     */
+    private val settingToMapping = HashMap<InputMappingSetting, Input>()
+
+    /**
      * Completely rebuilds the input maps from the active settings
      */
 
@@ -53,6 +59,7 @@ object InputMappingManager {
         outAxisToMapping.clear()
         keyToOutButtons.clear()
         keyToOutAxes.clear()
+        settingToMapping.clear()
     }
 
     /** Rebind a particular setting */
@@ -72,13 +79,7 @@ object InputMappingManager {
             null
         }
 
-        val oldMapping = if (setting.outKey != null) {
-            buttonToMapping.get(setting.outKey)
-        } else if (setting.outAxis != null && setting.outDirection != null) {
-            outAxisToMapping.get(Pair(setting.outAxis, setting.outDirection))
-        } else {
-            null
-        }
+        val oldMapping = settingToMapping.remove(setting)
 
         val oldPair = if (oldMapping?.axis != null && oldMapping.direction != null) {
             Pair(
@@ -106,12 +107,24 @@ object InputMappingManager {
             }
         }
 
-        // remove the reverse binds
+        // remove the reverse binds, or point them at the other binding of the same output
         if (setting.outKey != null) {
-            buttonToMapping.remove(setting.outKey)
+            val other = settingToMapping.entries.firstOrNull { it.key.outKey == setting.outKey }
+            if (other != null) {
+                buttonToMapping[setting.outKey] = other.value
+            } else {
+                buttonToMapping.remove(setting.outKey)
+            }
         }
         if (outPair != null) {
-            outAxisToMapping.remove(outPair)
+            val other = settingToMapping.entries.firstOrNull {
+                it.key.outAxis == setting.outAxis && it.key.outDirection == setting.outDirection
+            }
+            if (other != null) {
+                outAxisToMapping[outPair] = other.value
+            } else {
+                outAxisToMapping.remove(outPair)
+            }
         }
     }
 
@@ -123,6 +136,7 @@ object InputMappingManager {
             clearMapping(setting)
             return
         }
+        settingToMapping[setting] = mapping
         val outPair = if (setting.outAxis != null && setting.outDirection != null) {
             Pair(
                 setting.outAxis,

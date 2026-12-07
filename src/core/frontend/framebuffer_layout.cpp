@@ -47,6 +47,9 @@ BottomSquash BottomScreenSquash(const FramebufferLayout& layout) {
     const float clamped = std::clamp(taller, 0.5f, 2.f);
     if (clamped > 1.f) {
         squash.upright = 1.f / clamped;
+        squash.anchor =
+            0.5f * static_cast<float>(
+                       std::clamp(Settings::values.fill_bottom_screen_anchor.GetValue(), 0, 2));
     } else {
         squash.across = clamped;
     }

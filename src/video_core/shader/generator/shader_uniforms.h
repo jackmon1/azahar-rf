@@ -101,12 +101,15 @@ struct VSUniformData {
     /// All ones where nothing is to change. See Pica::PicaCore::DecideWideScales.
     /// Last, as only shaders made for that have it.
     alignas(16) Common::Vec4f wide{1.f, 1.f, 1.f, 1.f};
+    /// Added to a flat vertex's clip x and y after: a bottom screen's flat drawing kept at its
+    /// top or bottom (Pica::PicaCore::WideScales::offset_x, offset_y)
+    alignas(16) Common::Vec4f wide_offset{0.f, 0.f, 0.f, 0.f};
 };
 #ifdef ENABLE_FREECAM
-static_assert(sizeof(VSUniformData) == 128,
+static_assert(sizeof(VSUniformData) == 144,
               "The size of the VSUniformData does not match the structure in the shader");
 #else
-static_assert(sizeof(VSUniformData) == 48,
+static_assert(sizeof(VSUniformData) == 64,
               "The size of the VSUniformData does not match the structure in the shader");
 #endif
 static_assert(sizeof(VSUniformData) < 16384,

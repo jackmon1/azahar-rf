@@ -32,7 +32,7 @@ public:
     void SetWideFactor(f32 factor);
     /// What the bottom screen's picture is squeezed by across and up and down, see
     /// Pica::PicaCore::SetBottomShape
-    void SetBottomShape(f32 across, f32 upright);
+    void SetBottomShape(f32 across, f32 upright, f32 anchor);
 
 #ifdef ENABLE_FREECAM
     void SetFreeCam(const std::array<f32, 16>& matrix, bool skip_2d) override;
