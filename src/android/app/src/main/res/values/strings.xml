@@ -596,7 +596,7 @@
     <string name="fill_bottom_screen">Bottom Screen Fills Its Display</string>
     <string name="fill_bottom_screen_description">Where the bottom screen is shown alone, as on a second display, it fills that display instead of keeping 4:3 with bars, with games drawing for its shape: buttons and maps keep their proportions and touches land where they appear. Vulkan only.</string>
     <string name="fill_bottom_screen_anchor">Bottom Screen Controls Position</string>
-    <string name="fill_bottom_screen_anchor_description">With the bottom screen filling its display: where the game's buttons, lists and counters sit, all together so they still line up with each other</string>
+    <string name="fill_bottom_screen_anchor_description">With the bottom screen filling its display: where the game\'s buttons, lists and counters sit, all together so they still line up with each other</string>
     <string name="fill_bottom_screen_anchor_top">Top</string>
     <string name="fill_bottom_screen_anchor_middle">Middle</string>
     <string name="fill_bottom_screen_anchor_bottom">Bottom</string>
