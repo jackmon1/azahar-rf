@@ -587,6 +587,8 @@
     <string name="emulation_open_cheats">Open Cheats</string>
     <string name="emulation_aspect_ratio">Aspect Ratio</string>
     <string name="wide_top_screen">16:9 Top Screen</string>
+    <string name="fill_bottom_screen">Bottom Screen Fills Its Display</string>
+    <string name="fill_bottom_screen_description">Where the bottom screen is shown alone, as on a second display, it fills that display instead of keeping 4:3 with bars, with games drawing for its shape: buttons and maps keep their proportions and touches land where they appear. Vulkan only.</string>
     <string name="wide_top_screen_description">Shows the top screen in 16:9 on whichever display it is, with more of the scene to the sides where the game allows it. The bottom screen keeps its shape. Vulkan only.</string>
     <string name="emulation_switch_screen_layout">Landscape Screen Layout</string>
     <string name="emulation_switch_portrait_layout">Portrait Screen Layout</string>

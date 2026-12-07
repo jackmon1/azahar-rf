@@ -254,12 +254,17 @@ void RasterizerAccelerated::SetWideFactor(f32 factor) {
     pica.SetWideFactor(factor);
 }
 
+void RasterizerAccelerated::SetBottomShape(f32 across, f32 upright) {
+    pica.SetBottomShape(across, upright);
+}
+
 void RasterizerAccelerated::SyncDrawUniforms() {
     auto& dirty = pica.dirty_regs;
 
-    // How this draw is scaled for a top screen shown at another shape than the console's
+    // How this draw is scaled for a screen shown at another shape than the console's
     const auto& wide = pica.GetWideScales();
-    if (const Common::Vec4f scales{wide.x, wide.y, wide.flat, 0.f}; scales != vs_data.wide) {
+    if (const Common::Vec4f scales{wide.x, wide.y, wide.flat, wide.flat_x};
+        scales != vs_data.wide) {
         vs_data.wide = scales;
         vs_data_dirty = true;
     }

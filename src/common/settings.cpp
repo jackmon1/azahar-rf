@@ -142,6 +142,7 @@ void LogSettings() {
     log_setting("Layout_SecondaryDisplayLayout", values.secondary_display_layout.GetValue());
     log_setting("Layout_AspectRatio", values.aspect_ratio.GetValue());
     log_setting("Layout_WideTopScreen", values.wide_top_screen.GetValue());
+    log_setting("Layout_FillBottomScreen", values.fill_bottom_screen.GetValue());
     log_setting("Layout_SwapScreen", values.swap_screen.GetValue());
     log_setting("Layout_UprightScreen", values.upright_screen.GetValue());
     log_setting("Layout_ScreenGap", values.screen_gap.GetValue());

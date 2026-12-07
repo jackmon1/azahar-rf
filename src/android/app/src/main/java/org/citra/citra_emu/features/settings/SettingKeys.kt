@@ -76,6 +76,7 @@ object SettingKeys {
     external fun custom_second_layer_opacity(): String
     external fun aspect_ratio(): String
     external fun wide_top_screen(): String
+    external fun fill_bottom_screen(): String
     external fun portrait_layout_option(): String
     external fun custom_portrait_top_x(): String
     external fun custom_portrait_top_y(): String

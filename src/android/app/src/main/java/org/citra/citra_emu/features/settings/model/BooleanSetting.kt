@@ -145,6 +145,7 @@ enum class BooleanSetting(
         false
     ),
     WIDE_TOP_SCREEN(SettingKeys.wide_top_screen(), CitraSettings.SECTION_LAYOUT, false),
+    FILL_BOTTOM_SCREEN(SettingKeys.fill_bottom_screen(), CitraSettings.SECTION_LAYOUT, false),
     SCREEN_UPSCALING_BOTTOM(
         SettingKeys.screen_upscaling_bottom(),
         CitraSettings.SECTION_RENDERER,

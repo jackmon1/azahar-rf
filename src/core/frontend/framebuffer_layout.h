@@ -30,6 +30,11 @@ struct CardboardSettings {
 /// screen keeps its shape.
 bool IsTopScreenWide();
 
+/// Whether a bottom screen shown alone fills its display (a second display of another shape than
+/// 4:3, as the AYN Thor's 1240x1080 one), with what a game draws for it drawn for that shape
+/// (Pica::PicaCore::SetBottomShape, with Vulkan) rather than stretched.
+bool IsBottomScreenFilling();
+
 /// Describes the layout of the window framebuffer (size and top/bottom screen positions)
 struct FramebufferLayout {
     u32 width;
@@ -188,6 +193,18 @@ FramebufferLayout FrameLayoutFromResolutionScale(u32 res_scale, bool is_secondar
  * @return layout transformed with the user cardboard settings
  */
 FramebufferLayout GetCardboardSettings(const FramebufferLayout& layout);
+
+/// What the bottom screen's picture is squeezed by, across and up and down as the player sees it,
+/// to be shown at the shape it has in a layout without looking stretched: what a game draws flat
+/// keeps its proportions about the middle, its scene shows more on the longer side. Both 1 where
+/// the bottom screen keeps 4:3, is not shown alone, or IsBottomScreenFilling is off; one of them
+/// below 1 otherwise. A touch is mapped back through it (EmuWindow::TouchPressed).
+struct BottomSquash {
+    float across = 1.f;
+    float upright = 1.f;
+    bool operator==(const BottomSquash&) const = default;
+};
+BottomSquash BottomScreenSquash(const FramebufferLayout& layout);
 
 std::pair<unsigned, unsigned> GetMinimumSizeFromLayout(Settings::LayoutOption layout,
                                                        bool upright_screen);

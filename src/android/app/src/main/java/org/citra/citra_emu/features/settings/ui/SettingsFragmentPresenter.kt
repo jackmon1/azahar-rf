@@ -1685,6 +1685,18 @@ class SettingsFragmentPresenter(
                 )
             )
             add(
+                SwitchSetting(
+                    editingSettings,
+                    BooleanSetting.FILL_BOTTOM_SCREEN,
+                    R.string.fill_bottom_screen,
+                    R.string.fill_bottom_screen_description,
+                    BooleanSetting.FILL_BOTTOM_SCREEN.key,
+                    BooleanSetting.FILL_BOTTOM_SCREEN.defaultValue,
+                    isEnabled =
+                        editingSettings.get(IntSetting.GRAPHICS_API) == GraphicsAPI.VULKAN.int
+                )
+            )
+            add(
                 SingleChoiceSetting(
                     editingSettings,
                     IntSetting.ASPECT_RATIO,

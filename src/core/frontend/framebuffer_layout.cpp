@@ -2,6 +2,7 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
 #include <cmath>
 
 #include "common/assert.h"
@@ -19,6 +20,37 @@ static constexpr float BOT_SCREEN_ASPECT_RATIO =
 bool IsTopScreenWide() {
     return Settings::values.wide_top_screen.GetValue() &&
            Settings::values.graphics_api.GetValue() == Settings::GraphicsAPI::Vulkan;
+}
+
+bool IsBottomScreenFilling() {
+    return Settings::values.fill_bottom_screen.GetValue() &&
+           Settings::values.graphics_api.GetValue() == Settings::GraphicsAPI::Vulkan;
+}
+
+BottomSquash BottomScreenSquash(const FramebufferLayout& layout) {
+    BottomSquash squash;
+    if (!IsBottomScreenFilling() || !layout.bottom_screen_enabled || layout.top_screen_enabled) {
+        return squash;
+    }
+    const float width = static_cast<float>(layout.bottom_screen.GetWidth());
+    const float height = static_cast<float>(layout.bottom_screen.GetHeight());
+    if (width < 1.f || height < 1.f) {
+        return squash;
+    }
+    // Across over up and down as the player sees it (an upright layout turns the screen)
+    const float shape = layout.is_rotated ? width / height : height / width;
+    const float taller = (4.f / 3.f) / shape;
+    // (Not for a difference a rounded layout makes)
+    if (std::abs(taller - 1.f) < 0.004f) {
+        return squash;
+    }
+    const float clamped = std::clamp(taller, 0.5f, 2.f);
+    if (clamped > 1.f) {
+        squash.upright = 1.f / clamped;
+    } else {
+        squash.across = clamped;
+    }
+    return squash;
 }
 
 /// The width the top screen is shown in for its height of 240: its own, or that of 16:9
@@ -184,6 +216,10 @@ FramebufferLayout SingleFrameLayout(u32 width, u32 height, bool swapped, bool up
         // The shape is the top screen's: the bottom screen, on a second display say, keeps its own.
         // (16:9 for the main display left bars on a second one of 4:3, its very shape)
         bot_screen = bot_screen_as_it_is;
+    }
+    if (swapped && IsBottomScreenFilling()) {
+        // Alone, the bottom screen fills the display, drawn for its shape (BottomScreenSquash)
+        bot_screen = Common::Rectangle<u32>{0, 0, width, height};
     }
 
     const bool stretched = (Settings::values.screen_top_stretch.GetValue() && !swapped) ||

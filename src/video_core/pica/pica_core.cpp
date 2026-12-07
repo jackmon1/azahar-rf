@@ -2081,6 +2081,7 @@ void WidenShaded(const PicaCore::WideScales& scales, OutputVertex& vertex) {
         return;
     }
     if (std::abs(vertex.pos.w.ToFloat32() - 1.f) < 0.0001f) {
+        vertex.pos.x = f24::FromFloat32(vertex.pos.x.ToFloat32() * scales.flat_x);
         vertex.pos.y = f24::FromFloat32(vertex.pos.y.ToFloat32() * scales.flat);
     } else {
         vertex.pos.x = f24::FromFloat32(vertex.pos.x.ToFloat32() * scales.x);
@@ -2090,27 +2091,102 @@ void WidenShaded(const PicaCore::WideScales& scales, OutputVertex& vertex) {
 
 } // Anonymous namespace
 
+bool PicaCore::TakesGpuPicture() {
+    const auto textures = regs.internal.texturing.GetTextures();
+    return std::ranges::any_of(textures, [this](const auto& texture) {
+        using Format = TexturingRegs::TextureFormat;
+        if (!texture.enabled || texture.format >= Format::ETC1) {
+            return false;
+        }
+        const u32 size = texture.config.width * texture.config.height *
+                         TexturingRegs::NibblesPerPixel(texture.format) / 2;
+        return size != 0 && this->rasterizer->HoldsNewer(texture.config.GetPhysicalAddress(), size);
+    });
+}
+
+PicaCore::WideScales PicaCore::DecideBottomScales(bool is_indexed, bool turned, f32 across,
+                                                  f32 upright) {
+    WideScales scales;
+    // With perspective: the bottom screen's own projection, the console's 4:3, squeezed along
+    // the picture's horizontal by across and along its vertical by upright. On a display taller
+    // than 4:3 the scene shows more above and below; on a wider one, more to the sides.
+    if (bottom_epoch_seen != vs_setup.uniforms_epoch) {
+        bottom_epoch_seen = vs_setup.uniforms_epoch;
+        static constexpr std::array<f32, 4> BOTTOM_RATIOS{4.f / 3.f, 0.f, 0.f, 0.f};
+        bottom_axis = FindProjectionAxis(vs_setup.uniforms, BOTTOM_RATIOS);
+    }
+    if (bottom_axis == 0) {
+        scales.x = across;
+        scales.y = upright;
+    } else if (bottom_axis == 1) {
+        scales.x = upright;
+        scales.y = across;
+    }
+
+    // Without: what the game draws flat onto the whole screen (its map, buttons, menus) keeps
+    // its proportions about the middle, as the top screen's HUD does for 16:9. The buffer lies on
+    // its side as the console's do: the screen's vertical along x, its horizontal along y.
+    const auto& rasterizer = regs.internal.rasterizer;
+    if (!wide_keeps_flat_shape || rasterizer.viewport_corner.x != 0 ||
+        rasterizer.viewport_corner.y != 0) {
+        return scales;
+    }
+    f32 flat_x = turned ? upright : across;
+    f32 flat_y = turned ? across : upright;
+    // A draw that takes a picture the GPU made works on the screen's picture (see
+    // DecideWideScales); a small one from edge to edge along a squeezed axis is a background, a
+    // fade, a frame, and goes on filling the screen that way
+    if (TakesGpuPicture()) {
+        return scales;
+    }
+    if (regs.internal.pipeline.num_vertices <= 6) {
+        DrawBox box;
+        const WideScales before = std::exchange(wide_scales, WideScales{});
+        const bool boxed = SmallDrawBox(is_indexed, box);
+        wide_scales = before;
+        if (boxed && box.left <= -0.98f && box.right >= 0.98f) {
+            flat_x = 1.f;
+        }
+        if (boxed && box.bottom <= -0.98f && box.top >= 0.98f) {
+            flat_y = 1.f;
+        }
+    }
+    scales.flat_x = flat_x;
+    scales.flat = flat_y;
+    return scales;
+}
+
 PicaCore::WideScales PicaCore::DecideWideScales(bool is_indexed) {
     WideScales scales;
     const f32 factor = wide_factor.load(std::memory_order_relaxed);
-    draws_wide = factor != 1.f && wide_enabled;
+    const f32 across = bottom_across.load(std::memory_order_relaxed);
+    const f32 upright = bottom_upright.load(std::memory_order_relaxed);
+    const bool bottom_reshaped = across != 1.f || upright != 1.f;
+    draws_wide = (factor != 1.f || bottom_reshaped) && wide_enabled;
     if (!draws_wide) {
         return scales;
     }
 
-    // Nothing onto the bottom screen (a viewport of its size, either way round): it is shown in
-    // its own shape, only the top screen is wider. A game can leave its scene's projection among
-    // the uniforms while it draws the bottom screen with a camera of its own: The Legend of
-    // Zelda: A Link Between Worlds draws its bottom screen's menus with perspective (4:3) while
-    // the scene's 5:3 stays where it was, and squeezed with it they lost 10 pixels at each side.
+    // Nothing onto the bottom screen (a viewport of its size, either way round) from the top
+    // screen's shape: it is shown in its own, only the top screen is wider. A game can leave its
+    // scene's projection among the uniforms while it draws the bottom screen with a camera of its
+    // own: The Legend of Zelda: A Link Between Worlds draws its bottom screen's menus with
+    // perspective (4:3) while the scene's 5:3 stays where it was, and squeezed with it they lost
+    // 10 pixels at each side. A bottom screen filling a display of another shape has its own.
     const auto& rasterizer = regs.internal.rasterizer;
     const f32 half_width = f24::FromRaw(rasterizer.viewport_size_x).ToFloat32();
     const f32 half_height = f24::FromRaw(rasterizer.viewport_size_y).ToFloat32();
     if ((half_width == 120.f && half_height == 160.f) ||
         (half_width == 160.f && half_height == 120.f)) {
+        if (bottom_reshaped) {
+            return DecideBottomScales(is_indexed, half_width == 120.f, across, upright);
+        }
 #ifdef CITRA_ENABLE_TRACE_MARKERS
         wide_counts[4]++;
 #endif
+        return scales;
+    }
+    if (factor == 1.f) {
         return scales;
     }
 
@@ -2136,18 +2212,7 @@ PicaCore::WideScales PicaCore::DecideWideScales(bool is_indexed) {
         // screen; squeezed, the copies were taken from the wrong places (the blur came in
         // bands) and the last draw left the screen's sides unblurred. The HUD's pictures are
         // the game's own.
-        const auto textures = regs.internal.texturing.GetTextures();
-        const bool takes_gpu_picture = std::ranges::any_of(textures, [this](const auto& texture) {
-            using Format = TexturingRegs::TextureFormat;
-            if (!texture.enabled || texture.format >= Format::ETC1) {
-                return false;
-            }
-            const u32 size = texture.config.width * texture.config.height *
-                             TexturingRegs::NibblesPerPixel(texture.format) / 2;
-            return size != 0 &&
-                   this->rasterizer->HoldsNewer(texture.config.GetPhysicalAddress(), size);
-        });
-        if (takes_gpu_picture) {
+        if (TakesGpuPicture()) {
             scales.flat = 1.f;
             wide_counts[5]++;
         }
@@ -2188,6 +2253,7 @@ void PicaCore::LoadWidePatch(u64 program_id) {
     wide_enabled = true;
     wide_keeps_flat_shape = true;
     wide_epoch_seen = 0;
+    bottom_epoch_seen = 0;
     wide_ratios = {5.f / 3.f, 0.f, 0.f, 0.f};
     // Games whose projection is not in the console's plain 5:3
     struct KnownGame {

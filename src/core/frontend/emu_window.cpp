@@ -2,6 +2,7 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
 #include <cmath>
 #include <mutex>
 #include "common/settings.h"
@@ -157,6 +158,17 @@ bool EmuWindow::TouchPressed(unsigned framebuffer_x, unsigned framebuffer_y) {
     if (!framebuffer_layout.is_rotated) {
         std::swap(touch_state->touch_x, touch_state->touch_y);
         touch_state->touch_x = 1.f - touch_state->touch_x;
+    }
+
+    // A bottom screen filling a display of another shape has what the game draws flat squeezed
+    // about its middle (Layout::BottomScreenSquash): the touch goes where the place touched is in
+    // the game's own screen
+    if (const Layout::BottomSquash squash = Layout::BottomScreenSquash(framebuffer_layout);
+        squash != Layout::BottomSquash{}) {
+        touch_state->touch_x =
+            std::clamp(0.5f + (touch_state->touch_x - 0.5f) / squash.across, 0.f, 1.f);
+        touch_state->touch_y =
+            std::clamp(0.5f + (touch_state->touch_y - 0.5f) / squash.upright, 0.f, 1.f);
     }
 
     if (!touch_state->touch_pressed) {

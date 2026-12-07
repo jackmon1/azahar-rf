@@ -1916,6 +1916,27 @@ void RendererVulkan::UpdateWideFactor(const Layout::FramebufferLayout& main_layo
         }
     }
     rasterizer.SetWideFactor(wide_factor);
+
+    // The bottom screen where it fills a display alone (Layout::BottomScreenSquash): the second
+    // display's, or the main window's. (With both showing it, the one picture there is is drawn
+    // for the one it fills.)
+    Layout::BottomSquash squash;
+    if (Layout::IsBottomScreenFilling()) {
+        if (secondary_window && secondaryWindowEnabled) {
+            squash = Layout::BottomScreenSquash(secondary_window->GetFramebufferLayout());
+        }
+        if (squash == Layout::BottomSquash{}) {
+            squash = Layout::BottomScreenSquash(main_layout);
+        }
+    }
+    rasterizer.SetBottomShape(squash.across, squash.upright);
+    if (squash != last_bottom_squash) {
+        last_bottom_squash = squash;
+        LOG_INFO(Render_Vulkan,
+                 "Bottom screen filling its display: what is drawn for it is squeezed by {:.4f} "
+                 "across and {:.4f} up and down",
+                 squash.across, squash.upright);
+    }
     if (wide_factor != last_wide_factor) {
         last_wide_factor = wide_factor;
         const Layout::FramebufferLayout& where = shown ? *shown : main_layout;

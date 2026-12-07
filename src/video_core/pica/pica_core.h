@@ -150,14 +150,27 @@ public:
     /// "hud = stretch" and "ratio = 3.3333": a further ratio the two scale terms of its
     /// projection are in (a game that draws its scene in two halves has them in 10:3). Games
     /// known to need that have it built in (LoadWidePatch).
+    ///
+    /// The bottom screen, where Settings::fill_bottom_screen has it fill a display of another
+    /// shape than its 4:3 (the AYN Thor's 1240x1080 one, say), is drawn for that shape the same
+    /// way, on its own axes (SetBottomShape): flat_x is what flat vertices' x is multiplied by,
+    /// as the bottom screen's height lies along x in its turned buffer.
     struct WideScales {
         f32 x{1.f};
         f32 y{1.f};
         f32 flat{1.f};
+        f32 flat_x{1.f};
         bool operator==(const WideScales&) const = default;
     };
     void SetWideFactor(f32 factor) noexcept {
         wide_factor.store(factor, std::memory_order_relaxed);
+    }
+    /// What the bottom screen's picture is squeezed by, across and up and down, to be shown
+    /// at the shape it is shown at without looking stretched: both 1 at its own 4:3, one of
+    /// them below 1 otherwise (Layout::BottomScreenSquash)
+    void SetBottomShape(f32 across, f32 upright) noexcept {
+        bottom_across.store(across, std::memory_order_relaxed);
+        bottom_upright.store(upright, std::memory_order_relaxed);
     }
     /// The scales of the draw that is being carried out
     [[nodiscard]] const WideScales& GetWideScales() const noexcept {
@@ -317,7 +330,19 @@ private:
 
     /// The scales for the draw about to be carried out, see WideScales
     WideScales DecideWideScales(bool is_indexed);
+    /// The same for a draw onto the bottom screen shown at another shape; turned: the buffer
+    /// lies on its side as the console's do (its height along x)
+    WideScales DecideBottomScales(bool is_indexed, bool turned, f32 across, f32 upright);
+    /// Whether the draw about to be carried out samples a picture the GPU made (one newer in
+    /// the rasterizer's cache than in memory)
+    bool TakesGpuPicture();
     std::atomic<f32> wide_factor{1.f};
+    std::atomic<f32> bottom_across{1.f};
+    std::atomic<f32> bottom_upright{1.f};
+    /// The clip axis of the bottom screen's projection that is its picture's horizontal, as
+    /// wide_axis is the top screen's, and the count of changes of the uniforms that is of
+    s8 bottom_axis{-1};
+    u32 bottom_epoch_seen{};
     bool draws_wide{};
     WideScales wide_scales;
     /// The clip axis the projection among the float uniforms is to be squeezed along (0 or 1),

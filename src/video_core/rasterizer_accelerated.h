@@ -30,6 +30,9 @@ public:
     /// The console's shape of the top screen over the shape it is shown at, see
     /// Pica::PicaCore::WideScales
     void SetWideFactor(f32 factor);
+    /// What the bottom screen's picture is squeezed by across and up and down, see
+    /// Pica::PicaCore::SetBottomShape
+    void SetBottomShape(f32 across, f32 upright);
 
 #ifdef ENABLE_FREECAM
     void SetFreeCam(const std::array<f32, 16>& matrix, bool skip_2d) override;

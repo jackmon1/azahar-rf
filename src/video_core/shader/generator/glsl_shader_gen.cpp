@@ -76,10 +76,11 @@ vec4 ApplyFreeCam(vec4 clip_pos) {
 constexpr std::string_view WideFunction = R"(
 // A top screen shown at another shape than the console's: the picture is drawn squeezed by as
 // much as showing it stretches it. A vertex without perspective (w of one) is what a game draws
-// flat, its HUD: that is squeezed about the middle of the screen.
+// flat, its HUD: that is squeezed about the middle of the screen. (A bottom screen filling a
+// display of another shape: the same on its own axes, its flat vertices' x by wide.w.)
 vec4 ApplyWide(vec4 clip_pos) {
     if (abs(clip_pos.w - 1.0) < 0.0001) {
-        clip_pos.y *= wide.z;
+        clip_pos.xy *= wide.wz;
     } else {
         clip_pos.xy *= wide.xy;
     }

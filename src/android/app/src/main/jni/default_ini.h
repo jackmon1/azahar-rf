@@ -364,6 +364,12 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # 0 (default): Off, 1: On
 )") DECLARE_KEY(wide_top_screen) BOOST_HANA_STRING(R"(
 
+# Whether the bottom screen, where it is shown alone (on a second display, say), fills that display
+# with games drawing for its shape, instead of keeping its 4:3 with bars (Vulkan only). What a game
+# draws flat keeps its proportions; touches go where they are in the game's own screen.
+# 0 (default): Off, 1: On
+)") DECLARE_KEY(fill_bottom_screen) BOOST_HANA_STRING(R"(
+
 # Whether or not the performance overlay should be displayed
 # 0 (default): Hidden, 1: Shown
 )") DECLARE_KEY(performance_overlay_enable) BOOST_HANA_STRING(R"(
