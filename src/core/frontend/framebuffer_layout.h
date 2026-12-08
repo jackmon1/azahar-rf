@@ -203,8 +203,8 @@ struct BottomSquash {
     float across = 1.f;
     float upright = 1.f;
     /// Where, up and down, what is drawn flat is kept when squeezed that way: 0 at the top, 0.5
-    /// about the middle, 1 at the bottom (Settings::fill_bottom_screen_anchor). Across, it is
-    /// always about the middle.
+    /// about the middle, 1 at the bottom, or below 0 for each thing in its own place, as laid out
+    /// (Settings::fill_bottom_screen_anchor). Across, it is always about the middle.
     float anchor = 0.5f;
     bool operator==(const BottomSquash&) const = default;
 };

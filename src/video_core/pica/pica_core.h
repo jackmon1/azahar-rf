@@ -303,7 +303,7 @@ public:
     /// The box around the vertices of the draw about to be carried out, for a draw of two
     /// triangles at the most, whose vertices are shaded here to find out. False where that
     /// cannot be told; a box without area for a draw that is outside of the viewport.
-    bool SmallDrawBox(bool is_indexed, DrawBox& box);
+    bool SmallDrawBox(bool is_indexed, DrawBox& box, u32 max_vertices = 6);
 
 private:
     void InitializeRegs();
@@ -358,6 +358,11 @@ private:
     u32 wide_epoch_seen{};
     bool wide_enabled{true};
     bool wide_keeps_flat_shape{true};
+    /// Whether a flat draw that takes a picture the GPU made is left whole on the top screen.
+    /// Not for games that copy their own pictures (their fonts) into video memory with the GPU:
+    /// those took letters for such pictures and left them whole among squeezed ones, which
+    /// then overlapped (Mario Kart 7). See LoadWidePatch.
+    bool wide_gpu_pictures_whole{true};
     /// The ratios a projection's scale terms may be in; zero for an entry not in use
     std::array<f32, 4> wide_ratios{5.f / 3.f, 0.f, 0.f, 0.f};
     /// For the log of profiling builds: draws decided on, those given a scale for vertices

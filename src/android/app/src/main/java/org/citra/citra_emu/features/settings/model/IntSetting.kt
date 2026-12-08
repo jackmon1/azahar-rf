@@ -63,7 +63,7 @@ enum class IntSetting(
     FILL_BOTTOM_SCREEN_ANCHOR(
         SettingKeys.fill_bottom_screen_anchor(),
         CitraSettings.SECTION_LAYOUT,
-        0
+        3
     ),
     SECONDARY_DISPLAY_LAYOUT(
         SettingKeys.secondary_display_layout(),

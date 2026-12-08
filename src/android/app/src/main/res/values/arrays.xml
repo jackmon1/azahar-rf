@@ -85,11 +85,13 @@
     </integer-array>
 
     <string-array name="fillBottomScreenAnchors">
+        <item>@string/fill_bottom_screen_anchor_laid_out</item>
         <item>@string/fill_bottom_screen_anchor_top</item>
         <item>@string/fill_bottom_screen_anchor_middle</item>
         <item>@string/fill_bottom_screen_anchor_bottom</item>
     </string-array>
     <integer-array name="fillBottomScreenAnchorValues">
+        <item>3</item>
         <item>0</item>
         <item>1</item>
         <item>2</item>

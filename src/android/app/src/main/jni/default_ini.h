@@ -372,7 +372,7 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 
 # With the bottom screen filling its display: where the game's buttons, lists and counters are kept
 # up and down, all together so that they still line up with each other.
-# 0 (default): At the top, 1: In the middle, 2: At the bottom
+# 0: At the top, 1: In the middle, 2: At the bottom, 3 (default): Each in its own place, as laid out
 )") DECLARE_KEY(fill_bottom_screen_anchor) BOOST_HANA_STRING(R"(
 
 # Whether or not the performance overlay should be displayed

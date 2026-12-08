@@ -2074,6 +2074,12 @@ s8 FindProjectionAxis(const Uniforms& uniforms, const std::array<f32, 4>& ratios
     return -1;
 }
 
+/// The most vertices of a flat draw shaded here to find out whether it fills a screen
+constexpr u32 FLAT_FILL_VERTICES = 64;
+/// The most vertices of a flat draw onto a bottom screen as laid out shaded here to find out
+/// where it is: a line of text, a button with its label
+constexpr u32 FLAT_PLACE_VERTICES = 256;
+
 /// What the host's vertex stage does to a vertex's clip coordinates (ApplyWide in the
 /// generated shaders), for the tests made here of where a draw's vertices end up
 void WidenShaded(const PicaCore::WideScales& scales, OutputVertex& vertex) {
@@ -2139,25 +2145,47 @@ PicaCore::WideScales PicaCore::DecideBottomScales(bool is_indexed, bool turned, 
     // like the rest, and left whole it no longer lined up with what is squeezed beside it. Nor,
     // unlike the top screen's, one only for taking a picture the GPU made: the racers' and Miis'
     // faces are drawn into pictures first, and left whole they sat apart from their names.
-    if (regs.internal.pipeline.num_vertices <= 6) {
-        DrawBox box;
+    const f32 anchor = bottom_anchor.load(std::memory_order_relaxed);
+    const bool as_laid_out = anchor < 0.f;
+    DrawBox box{};
+    bool boxed = false;
+    if (const u32 limit = as_laid_out ? FLAT_PLACE_VERTICES : FLAT_FILL_VERTICES;
+        regs.internal.pipeline.num_vertices <= limit) {
         const WideScales before = std::exchange(wide_scales, WideScales{});
-        const bool boxed = SmallDrawBox(is_indexed, box);
+        boxed = SmallDrawBox(is_indexed, box, limit);
         wide_scales = before;
         if (boxed && box.left <= -0.98f && box.right >= 0.98f && box.bottom <= -0.98f &&
             box.top >= 0.98f) {
             return scales;
         }
     }
-    scales.flat_x = turned ? upright : across;
-    scales.flat = turned ? across : upright;
-    // Kept at the top or bottom up and down instead of about the middle, all of it together so
-    // that it still lines up: the top of the screen is +1 along its vertical's clip axis (as the
-    // console's tilted projections have it: citro3d's Mtx_OrthoTilt), so a flat vertex goes to
-    // v * u + top * (1 - v), where top is +1 for kept at the top, 0 about the middle, -1 at the
-    // bottom. (EmuWindow::TouchPressed maps a touch back the same way.)
-    const f32 top = 1.f - 2.f * bottom_anchor.load(std::memory_order_relaxed);
-    const f32 offset = top * (1.f - upright);
+    // The screen's vertical is x in a turned buffer, y in an upright one; its top is +1 along
+    // it (as the console's tilted projections have it: citro3d's Mtx_OrthoTilt)
+    const f32 low = turned ? box.left : box.bottom;
+    const f32 high = turned ? box.right : box.top;
+    f32 vertical = upright;
+    f32 offset = 0.f;
+    if (as_laid_out) {
+        // Each thing drawn keeps its place on the taller screen, its middle where the game put
+        // it, and only its shape is kept from stretching: what is at the top stays at the top,
+        // what is at the bottom (a back button) at the bottom, and a row of a list beside the
+        // rest of it. A vertex goes to v * u + (1 - v) * c, c the middle of its draw. What
+        // reaches from the top to the bottom (a column of a list) is stretched with the screen,
+        // lining up with what is beside it; what is too large to be looked at, about the middle.
+        // (EmuWindow::TouchPressed maps a touch straight through: everything is where it was.)
+        if (boxed && high - low >= 1.9f) {
+            vertical = 1.f;
+        } else if (boxed && high > low) {
+            offset = (1.f - upright) * 0.5f * (low + high);
+        }
+    } else {
+        // Kept at the top or bottom instead of about the middle, all of it together so that it
+        // still lines up: v * u + top * (1 - v), top +1 kept at the top, 0 about the middle, -1
+        // at the bottom (EmuWindow::TouchPressed maps a touch back the same way)
+        offset = (1.f - 2.f * anchor) * (1.f - upright);
+    }
+    scales.flat_x = turned ? vertical : across;
+    scales.flat = turned ? across : vertical;
     if (turned) {
         scales.offset_x = offset;
     } else {
@@ -2222,17 +2250,19 @@ PicaCore::WideScales PicaCore::DecideWideScales(bool is_indexed) {
         // screen; squeezed, the copies were taken from the wrong places (the blur came in
         // bands) and the last draw left the screen's sides unblurred. The HUD's pictures are
         // the game's own.
-        if (TakesGpuPicture()) {
+        if (wide_gpu_pictures_whole && TakesGpuPicture()) {
             scales.flat = 1.f;
             wide_counts[5]++;
         }
         // A small draw may be the kind that fills the screen from side to side: a fade, a
-        // flash, a film. (Also asked of one while the game's projection is among the
-        // uniforms: games leave it there while they draw flat.)
-        else if (regs.internal.pipeline.num_vertices <= 6) {
+        // flash, a film, a title's picture. (Also asked of one while the game's projection is
+        // among the uniforms: games leave it there while they draw flat.) Up to FLAT_FILL_VERTICES:
+        // a picture drawn in pieces (Mario Kart 7's title) is one too, and squeezed it left the
+        // screen's sides showing what was drawn there before, the bottom screen's picture.
+        else if (regs.internal.pipeline.num_vertices <= FLAT_FILL_VERTICES) {
             DrawBox box;
             const WideScales before = std::exchange(wide_scales, WideScales{});
-            const bool boxed = SmallDrawBox(is_indexed, box);
+            const bool boxed = SmallDrawBox(is_indexed, box, FLAT_FILL_VERTICES);
             wide_scales = before;
             if (boxed && box.bottom <= -0.98f && box.top >= 0.98f) {
                 scales.flat = 1.f;
@@ -2262,6 +2292,7 @@ PicaCore::WideScales PicaCore::DecideWideScales(bool is_indexed) {
 void PicaCore::LoadWidePatch(u64 program_id) {
     wide_enabled = true;
     wide_keeps_flat_shape = true;
+    wide_gpu_pictures_whole = true;
     wide_epoch_seen = 0;
     bottom_epoch_seen = 0;
     wide_ratios = {5.f / 3.f, 0.f, 0.f, 0.f};
@@ -2279,6 +2310,13 @@ void PicaCore::LoadWidePatch(u64 program_id) {
         if (game.program_id == program_id) {
             wide_ratios[1] = game.ratio;
         }
+    }
+    // Games that copy their own pictures into video memory with the GPU, their fonts among them
+    // (wide_gpu_pictures_whole): Mario Kart 7 (Japan, Europe, America)
+    static constexpr std::array<u64, 3> OWN_PICTURES_COPIED{
+        0x0004000000030600ull, 0x0004000000030700ull, 0x0004000000030800ull};
+    if (std::ranges::find(OWN_PICTURES_COPIED, program_id) != OWN_PICTURES_COPIED.end()) {
+        wide_gpu_pictures_whole = false;
     }
     const std::string path =
         fmt::format("{}mods/{:016X}/widescreen.txt",
@@ -2309,6 +2347,10 @@ void PicaCore::LoadWidePatch(u64 program_id) {
             wide_enabled = false;
         } else if (compact == "hud=stretch") {
             wide_keeps_flat_shape = false;
+        } else if (compact == "gpu_pictures=squeeze") {
+            wide_gpu_pictures_whole = false;
+        } else if (compact == "gpu_pictures=whole") {
+            wide_gpu_pictures_whole = true;
         } else if (compact.starts_with("ratio=")) {
             const f32 ratio = std::strtof(compact.c_str() + 6, nullptr);
             // After the built-in ones, as many as there is room for
@@ -4910,11 +4952,11 @@ float PicaCore::SmallDrawViewportShare(bool is_indexed) {
     return (box.right - box.left) * (box.top - box.bottom) / 4.f;
 }
 
-bool PicaCore::SmallDrawBox(bool is_indexed, DrawBox& box) {
+bool PicaCore::SmallDrawBox(bool is_indexed, DrawBox& box, u32 max_vertices) {
     const auto& pipeline = regs.internal.pipeline;
     const u32 count = pipeline.num_vertices;
     if (pipeline.use_gs != PipelineRegs::UseGS::No || !primitive_assembler.IsEmpty() ||
-        count == 0 || count > 6) {
+        count == 0 || count > max_vertices) {
         return false;
     }
 
