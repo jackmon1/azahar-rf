@@ -2241,7 +2241,7 @@ PicaCore::WideScales PicaCore::DecideWideScales(bool is_indexed) {
     const bool whole_top_screen = half_width == 120.f && half_height == 200.f &&
                                   rasterizer.viewport_corner.x == 0 &&
                                   rasterizer.viewport_corner.y == 0;
-    if (wide_keeps_flat_shape && whole_top_screen) {
+    if (wide_keeps_flat_shape && !wide_top_flat_stretched && whole_top_screen) {
         scales.flat = factor;
         // A draw that takes a picture the GPU made works on the screen's picture: a blur, a
         // glow, the scene laid over again with them. Its places are the picture's. Fire Emblem:
@@ -2293,6 +2293,7 @@ void PicaCore::LoadWidePatch(u64 program_id) {
     wide_enabled = true;
     wide_keeps_flat_shape = true;
     wide_gpu_pictures_whole = true;
+    wide_top_flat_stretched = false;
     wide_epoch_seen = 0;
     bottom_epoch_seen = 0;
     wide_ratios = {5.f / 3.f, 0.f, 0.f, 0.f};
@@ -2311,12 +2312,13 @@ void PicaCore::LoadWidePatch(u64 program_id) {
             wide_ratios[1] = game.ratio;
         }
     }
-    // Games that copy their own pictures into video memory with the GPU, their fonts among them
-    // (wide_gpu_pictures_whole): Mario Kart 7 (Japan, Europe, America)
-    static constexpr std::array<u64, 3> OWN_PICTURES_COPIED{
+    // Games that draw their menus and HUD with a perspective of their own, which is left as it
+    // is, so that what they draw flat is stretched with it (wide_top_flat_stretched): Mario
+    // Kart 7 (Japan, Europe, America)
+    static constexpr std::array<u64, 3> OWN_HUD_PERSPECTIVE{
         0x0004000000030600ull, 0x0004000000030700ull, 0x0004000000030800ull};
-    if (std::ranges::find(OWN_PICTURES_COPIED, program_id) != OWN_PICTURES_COPIED.end()) {
-        wide_gpu_pictures_whole = false;
+    if (std::ranges::find(OWN_HUD_PERSPECTIVE, program_id) != OWN_HUD_PERSPECTIVE.end()) {
+        wide_top_flat_stretched = true;
     }
     const std::string path =
         fmt::format("{}mods/{:016X}/widescreen.txt",
@@ -2347,6 +2349,10 @@ void PicaCore::LoadWidePatch(u64 program_id) {
             wide_enabled = false;
         } else if (compact == "hud=stretch") {
             wide_keeps_flat_shape = false;
+        } else if (compact == "top_hud=stretch") {
+            wide_top_flat_stretched = true;
+        } else if (compact == "top_hud=keep") {
+            wide_top_flat_stretched = false;
         } else if (compact == "gpu_pictures=squeeze") {
             wide_gpu_pictures_whole = false;
         } else if (compact == "gpu_pictures=whole") {

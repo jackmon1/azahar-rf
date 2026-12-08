@@ -363,6 +363,12 @@ private:
     /// those took letters for such pictures and left them whole among squeezed ones, which
     /// then overlapped (Mario Kart 7). See LoadWidePatch.
     bool wide_gpu_pictures_whole{true};
+    /// Whether what is drawn flat onto the top screen is stretched with it instead of keeping its
+    /// proportions, for a game that draws its menus and HUD with a perspective of its own, not
+    /// the console's 5:3 (left as they are, stretched): what it draws flat among them is to be
+    /// stretched too, or it no longer lines up (Mario Kart 7: letters of a line of text pulled
+    /// apart, a title picture leaving the screen's sides). The bottom screen keeps its own.
+    bool wide_top_flat_stretched{false};
     /// The ratios a projection's scale terms may be in; zero for an entry not in use
     std::array<f32, 4> wide_ratios{5.f / 3.f, 0.f, 0.f, 0.f};
     /// For the log of profiling builds: draws decided on, those given a scale for vertices
